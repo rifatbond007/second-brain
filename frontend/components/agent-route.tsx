@@ -1,30 +1,35 @@
 import type { AgentName } from "@/lib/types";
+import { Icon } from "./icons";
+import { Sheet } from "./ui";
 
 const AGENTS: Record<AgentName, { name: string; doing: string }> = {
-  cv: { name: "CV agent", doing: "Reading and scoring your CV" },
-  job: { name: "Job agent", doing: "Comparing you with the job" },
-  skill: { name: "Skill agent", doing: "Planning what to learn" },
+  cv: { name: "Read", doing: "The CV agent is reading and scoring your CV" },
+  job: { name: "Match", doing: "The job agent is comparing you with the job" },
+  skill: { name: "Learn", doing: "The skill agent is planning what to learn" },
 };
 
-/** Progress of a supervisor run, drawn as waypoints on a route. */
+/** Progress of a supervisor run: one step per agent, as on the landing page. */
 export function AgentRoute({ agents, current }: { agents: AgentName[]; current: AgentName | null }) {
-  const at = current ? agents.indexOf(current) : 0;
+  const at = Math.max(0, current ? agents.indexOf(current) : 0);
   return (
-    <div role="status" className="rounded-sm border border-line bg-sheet p-5">
-      <ol className="space-y-4">
-        {agents.map((agent, i) => (
-          <li key={agent} className="flex items-start gap-3">
-            <svg viewBox="0 0 16 16" aria-hidden="true" className={`mt-1 size-4 shrink-0 stroke-route stroke-2 ${i < at ? "fill-route" : "fill-none"} ${i === at ? "animate-pulse" : ""} ${i > at ? "opacity-40" : ""}`}>
-              <path d="M8 2 14 13H2Z" />
-            </svg>
-            <span className={i > at ? "text-muted" : ""}>
-              <span className="font-medium">{AGENTS[agent].name}</span>{" "}
-              {i < at ? "finished" : i === at ? `${AGENTS[agent].doing}…` : "is waiting"}
-            </span>
-          </li>
-        ))}
-      </ol>
-      <p className="mt-4 text-muted">You can leave this page; the work continues.</p>
-    </div>
+    <Sheet className="p-6 sm:p-8">
+      <div role="status">
+        <ol className="flex items-center gap-2 sm:gap-4">
+          {agents.map((agent, i) => (
+            <li key={agent} className="contents">
+              {i > 0 && <span aria-hidden="true" className={`h-px flex-1 ${i <= at ? "bg-route" : "bg-line"}`} />}
+              <span className={`flex min-h-11 items-center gap-2 rounded-full border px-4 font-medium sm:px-5 ${i === at ? "border-ink bg-ink text-white" : i < at ? "border-route" : "border-line text-muted"}`}>
+                {i < at && <Icon name="check" className="size-4 text-route" />}
+                {i === at && <span aria-hidden="true" className="size-2 animate-pulse rounded-full bg-white" />}
+                {AGENTS[agent].name}
+                <span className="sr-only">{i < at ? "finished" : i === at ? "in progress" : "waiting"}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
+        <p className="mt-8 text-2xl tracking-[-0.025em]">{AGENTS[agents[at]].doing}…</p>
+      </div>
+      <p className="mt-2 text-muted">This page updates on its own. You can leave; the work continues.</p>
+    </Sheet>
   );
 }

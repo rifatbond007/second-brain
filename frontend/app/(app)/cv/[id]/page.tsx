@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { AgentRoute } from "@/components/agent-route";
 import { Recommendations } from "@/components/recommendations";
+import { Icon } from "@/components/icons";
+import { PageSections } from "@/components/page-sections";
 import {
-  Bullets, ErrorNote, Loading, Meter, PageTitle, Score, Section, Sheet, Status, primaryButton, quietButton, textLink,
+  Bullets, Chips, DarkBar, ErrorNote, Loading, PageTitle, ScoreCard, Section, Sheet, Status, primaryButton, quietButton,
 } from "@/components/ui";
 import { api, formatDate, useAction, useApi } from "@/lib/api";
 import type { CV, CandidateProfile } from "@/lib/types";
@@ -13,11 +15,13 @@ import type { CV, CandidateProfile } from "@/lib/types";
 const SECTION_TONE = { good: "good", weak: "warn", missing: "bad" } as const;
 const SECTION_LABEL = { good: "Good", weak: "Weak", missing: "Missing" };
 
+const BACK = { href: "/cv", label: "All CVs" };
+
 export default function CVDetailPage() {
   const { id } = useParams<{ id: string }>();
   const { data: cv, error, reload } = useApi<CV>(`/cvs/${id}`, (c) => c.status === "running");
   const action = useAction();
-  if (!cv) return <Loading error={error} />;
+  if (!cv) return <><PageTitle title="CV analysis" back={BACK} /><Loading error={error} onRetry={reload} /></>;
 
   const retry = () =>
     action.run(async () => {
@@ -27,8 +31,17 @@ export default function CVDetailPage() {
 
   return (
     <>
-      <PageTitle title={cv.filename}>
-        Uploaded {formatDate(cv.created_at)}. <a href={`/api/cvs/${id}/file`} className={textLink}>Download original</a>
+      <PageTitle
+        title={cv.filename}
+        back={BACK}
+        actions={
+          <>
+            <a href={`/api/cvs/${id}/file`} className={quietButton}><Icon name="download" className="size-4" />Download</a>
+            {cv.status === "done" && <Link href="/jobs" className={primaryButton}>Match with a job</Link>}
+          </>
+        }
+      >
+        Uploaded {formatDate(cv.created_at)}
       </PageTitle>
       {error && <ErrorNote>{error}</ErrorNote>}
       {cv.status === "running" && <AgentRoute agents={["cv"]} current="cv" />}
@@ -49,40 +62,50 @@ function Analysis({ cv, evaluation, profile }: { cv: CV; evaluation: NonNullable
       {cv.layout.truncated && (
         <ErrorNote>This CV is very long, so only the first part was analysed. Shorten it to get a full review.</ErrorNote>
       )}
-      <div className="grid gap-4 md:grid-cols-2">
-        <Sheet className="p-5">
-          <Score value={cv.quality_score ?? 0} label="CV quality, judged by the CV agent" />
-          <div className="mt-5 space-y-3">
-            <Meter label="Content" value={scores.content} />
-            <Meter label="Structure" value={scores.structure} />
-            <Meter label="Impact" value={scores.impact} />
-            <Meter label="Clarity" value={scores.clarity} />
-          </div>
-        </Sheet>
-        <Sheet className="p-5">
-          <Score value={cv.ats_score ?? 0} label="ATS readability, from fixed checks" />
-          <ul className="mt-5 space-y-2">
+      <PageSections items={[["scores", "Scores"], ["changes", "What to change"], ["sections", "Sections"], ["profile", "What the agent read"]]} />
+      <div id="scores" className="grid gap-4 lg:grid-cols-[1.1fr_1fr]">
+        <ScoreCard title="CV quality, judged by the CV agent" value={cv.quality_score ?? 0}>
+          <DarkBar label="Content" value={String(scores.content)} fill={scores.content} />
+          <DarkBar label="Structure" value={String(scores.structure)} fill={scores.structure} />
+          <DarkBar label="Impact" value={String(scores.impact)} fill={scores.impact} />
+          <DarkBar label="Clarity" value={String(scores.clarity)} fill={scores.clarity} />
+        </ScoreCard>
+        <Sheet className="p-5 sm:p-6">
+          <h2 className="text-xl tracking-[-0.02em]">ATS readability, from fixed checks</h2>
+          <p className="mt-5 text-5xl tracking-[-0.04em]">{cv.ats_score ?? 0} <span className="text-xl tracking-normal text-muted">/ 100</span></p>
+          <ul className="mt-5 rounded-xl bg-tint px-4">
             {ats_checks.map((check) => (
-              <li key={check.label}>
-                <div className="flex gap-3">
-                  <span className="w-14 shrink-0"><Status tone={check.passed ? "good" : "bad"}>{check.passed ? "Pass" : "Fix"}</Status></span>
+              <li key={check.label} className="border-b border-line py-3 last:border-0">
+                <div className="flex items-center justify-between gap-4">
                   {check.label}
+                  <span className={`flex shrink-0 items-center gap-1.5 text-sm font-medium ${check.passed ? "text-good" : "text-bad"}`}>
+                    <Icon name={check.passed ? "check" : "close"} className="size-4" />{check.passed ? "Pass" : "Fix"}
+                  </span>
                 </div>
-                {check.fix && <p className="pl-17 text-muted">{check.fix}</p>}
+                {check.fix && <p className="mt-1 text-sm text-muted">{check.fix}</p>}
               </li>
             ))}
           </ul>
         </Sheet>
       </div>
 
-      <Section title="What to change">
+      {strengths.length > 0 && (
+        <div className="mt-4 rounded-2xl bg-good-tint p-5 sm:p-6">
+          <h2 className="text-xl tracking-[-0.02em]">Keep these strengths</h2>
+          <ul className="mt-4 grid gap-x-10 gap-y-2.5 sm:grid-cols-2">
+            {strengths.map((strength, i) => <li key={i} className="flex gap-2.5"><Icon name="check" className="mt-1 size-4 text-good" />{strength}</li>)}
+          </ul>
+        </div>
+      )}
+
+      <Section id="changes" title="What to change">
         <Recommendations items={recommendations} />
       </Section>
 
-      <Section title="Section by section">
+      <Section id="sections" title="Section by section">
         <Sheet className="divide-y divide-line">
           {sections.map((s) => (
-            <div key={s.section} className="grid gap-x-4 px-4 py-3 sm:grid-cols-[10rem_7rem_1fr]">
+            <div key={s.section} className="grid gap-x-4 gap-y-1 px-5 py-4 sm:grid-cols-[10rem_7rem_1fr] sm:px-6">
               <span className="font-medium">{s.section}</span>
               <Status tone={SECTION_TONE[s.status]}>{SECTION_LABEL[s.status]}</Status>
               <span>{s.comment}</span>
@@ -91,16 +114,9 @@ function Analysis({ cv, evaluation, profile }: { cv: CV; evaluation: NonNullable
         </Sheet>
       </Section>
 
-      {strengths.length > 0 && (
-        <Section title="Strengths">
-          <Bullets items={strengths} />
-        </Section>
-      )}
-
-      <Section title="What the agent read" aside="Used for job matching. If something is wrong, fix the CV and upload it again.">
+      <Section id="profile" title="What the agent read" aside="Used for job matching. If something is wrong, fix the CV and upload it again.">
         <Profile profile={profile} />
       </Section>
-      <Link href="/jobs" className={`${primaryButton} mt-8`}>Match this CV with a job</Link>
     </>
   );
 }
@@ -111,8 +127,8 @@ function Profile({ profile }: { profile: CandidateProfile }) {
     ["Contact", [contact.name, contact.email, contact.phone, contact.location, ...contact.links].filter(Boolean).join(", ")],
     ["Summary", profile.summary],
     ["Work experience", `${profile.years_experience} ${profile.years_experience === 1 ? "year" : "years"}`],
-    ["Technical skills", profile.technical_skills.join(", ")],
-    ["Soft skills", profile.soft_skills.join(", ")],
+    ["Technical skills", profile.technical_skills.length > 0 && <Chips items={profile.technical_skills} />],
+    ["Soft skills", profile.soft_skills.length > 0 && <Chips items={profile.soft_skills} />],
     ["Roles", profile.experience.length > 0 && profile.experience.map((e, i) => (
       <div key={i} className="mb-3 last:mb-0">
         <p className="font-medium">{[e.title, e.company].filter(Boolean).join(", ")} <span className="font-normal text-muted">{e.period}</span></p>
@@ -132,8 +148,8 @@ function Profile({ profile }: { profile: CandidateProfile }) {
     <Sheet>
       <dl className="divide-y divide-line">
         {rows.map(([label, value]) => (
-          <div key={label} className="grid gap-x-4 px-4 py-3 sm:grid-cols-[10rem_1fr]">
-            <dt className="font-medium">{label}</dt>
+          <div key={label} className="grid gap-x-4 gap-y-1 px-5 py-5 sm:grid-cols-[11rem_1fr] sm:px-6">
+            <dt className="text-muted">{label}</dt>
             <dd className="min-w-0 wrap-anywhere">{value || <span className="text-muted">Not found</span>}</dd>
           </div>
         ))}

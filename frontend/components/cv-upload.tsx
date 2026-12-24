@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { api, useAction } from "@/lib/api";
 import type { CVSummary } from "@/lib/types";
+import { Icon } from "./icons";
 import { ErrorNote, primaryButton } from "./ui";
 
 export function CVUpload() {
@@ -15,6 +16,7 @@ export function CVUpload() {
   const upload = (file?: File) => {
     if (!file || busy) return;
     run(async () => {
+      if (!/\.(pdf|docx)$/i.test(file.name)) throw new Error("Choose a PDF or DOCX file.");
       if (file.size > 5 * 1024 * 1024) throw new Error("This file is larger than 5 MB.");
       const body = new FormData();
       body.append("file", file);
@@ -36,13 +38,14 @@ export function CVUpload() {
           setDragging(false);
           upload(e.dataTransfer.files[0]);
         }}
-        className={`flex flex-wrap items-center justify-between gap-4 rounded-sm border-2 border-dashed p-6 ${
-          dragging ? "border-route bg-tint" : "border-muted/50 bg-sheet"
+        className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-dashed p-6 sm:px-8 sm:py-10 transition-colors ${
+          dragging ? "border-route bg-tint" : "border-muted/40 bg-sheet"
         }`}
       >
-        <div>
-          <p className="font-medium">Drop your CV here, or choose a file</p>
-          <p className="text-muted">PDF or DOCX, up to 5 MB. Its text is sent to Groq for analysis.</p>
+        <span className="hidden size-12 shrink-0 place-items-center rounded-full bg-tint text-ink sm:grid"><Icon name="upload" /></span>
+        <div className="min-w-0 flex-1 basis-60">
+          <p className="text-xl tracking-[-0.02em]">Drop your CV here, or choose a file</p>
+          <p className="mt-1 text-muted">PDF or DOCX, up to 5 MB. Its text is sent to Groq for analysis.</p>
         </div>
         <button type="button" disabled={busy} onClick={() => input.current?.click()} className={primaryButton}>
           {busy ? "Uploading…" : "Choose file"}
