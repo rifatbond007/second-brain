@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+/* Palette taken from aeronautical charts: magenta routes and blue airways on pale paper. */
+@theme {
+  --color-paper: #f2f5f7;
+  --color-sheet: #ffffff;
+  --color-ink: #15233a;
+  --color-muted: #52627a;
+  --color-line: #d0d9e2;
+  --color-route: #a3236b;
+  --color-route-dark: #831a55;
+  --color-airway: #1d5c9c;
+  --color-tint: #e4edf5;
+  --color-good: #1c7048;
+  --color-warn: #8a5800;
+  --color-bad: #b02e28;
+  --font-sans: var(--font-barlow), system-ui, sans-serif;
+  --font-display: var(--font-barlow-semi), system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  text-wrap: balance;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-airway);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
