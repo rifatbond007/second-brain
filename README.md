@@ -42,7 +42,7 @@ it the app only loses its cache.
 4. In `backend\.env`, set `DATABASE_URL` to the connection string and add the three Groq keys.
 5. Start the backend: `.venv\Scripts\python -m uvicorn app.main:app --port 8000`
 6. In a second Command Prompt terminal: `cd frontend`, `npm install`, `npm run dev`.
-   Then open http://localhost:3000.
+   Then open http://localhost:3000. The app itself starts at `/dashboard`.
 
 ### Ubuntu
 
