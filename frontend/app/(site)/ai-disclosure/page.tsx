@@ -14,7 +14,7 @@ export default function AiDisclosure() {
         <ul>
           <li>The profile taken from your CV</li>
           <li>The content, structure, impact and clarity scores</li>
-          <li>Suggested edits</li>
+          <li>Suggested edits, and the wording of the improved version of your CV</li>
           <li>Whether each job requirement is matched, partial or missing</li>
           <li>Skill gaps, roadmap tasks and time estimates</li>
         </ul>
@@ -22,6 +22,7 @@ export default function AiDisclosure() {
         <ul>
           <li>The match score, once the requirements have been judged</li>
           <li>The seven ATS checks and their score</li>
+          <li>The check that refuses added or lost numbers and names in the improved version</li>
         </ul>
         <p>Learning links come from a list chosen in advance. The AI doesn&apos;t write them.</p>
         <h2>What to check</h2>

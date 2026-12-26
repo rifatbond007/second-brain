@@ -8,7 +8,7 @@ Don't expose it to a network: anyone who could open it could read your CV.
 
 | Agent | Does | Settings in `backend/.env` |
 | --- | --- | --- |
-| CV Intelligence | Extracts a profile, scores the CV, suggests edits | `CV_AGENT_*` |
+| CV Intelligence | Extracts a profile, scores the CV, writes an improved version | `CV_AGENT_*` |
 | Job Matching | Extracts job requirements, compares them with your profile | `JOB_AGENT_*` |
 | Skill Gap | Ranks missing skills, builds a learning roadmap | `SKILL_AGENT_*` |
 
@@ -86,6 +86,8 @@ Next.js -> FastAPI -> Supervisor -> CV agent | Job agent | Skill agent
 
 - The supervisor (`backend/app/agents/supervisor.py`) checks what the shared state is missing
   and runs that agent. A retry resumes after the last agent that finished.
+- After an upload is analysed, the CV agent writes an improved version as a second CV (Word). Code
+  keeps every line and refuses wording that adds or drops numbers or names (`services/facts.py`). New reports use it.
 - Agents judge evidence; code calculates the match score (`services/scoring.py`): required
   skills 55, preferred 15, experience 20, education 10, leaving out parts a job doesn't mention.
 - Learning links come from a curated list (`services/catalogue.py`), never from a model.
@@ -110,5 +112,5 @@ cd backend
 TEST_DATABASE_URL=postgresql+psycopg://USER:PASSWORD@localhost/careerpilot_test .venv/bin/python -m pytest
 ```
 
-Tables are created at startup. If you later change a table in `models.py`, alter the database
-yourself or add a migration tool such as Alembic.
+Tables are created at startup. If you later add a column in `models.py`, add it to `init_db` in
+`db.py` too, because existing tables aren't changed otherwise.

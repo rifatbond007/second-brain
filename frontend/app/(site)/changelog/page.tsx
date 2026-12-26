@@ -4,6 +4,7 @@ import { Hero, WIDTH } from "@/components/site";
 export const metadata: Metadata = { title: "Changelog", description: "What changed in CareerPilot." };
 
 const CHANGES = [
+  ["An improved CV, written for you", ["Every upload gets a reworded version in Word format", "See each change next to your old wording", "New job matches use the improved version"]],
   ["More than a dashboard", ["Pages for how it works, platforms, pricing, blog and help", "Developer page and docs with a full API reference", "New menu and footer on every site page"]],
   ["A new design", ["Every page redesigned, with a clear next step on the dashboard", "Reports open with a short summary and the first tasks", "Clearer messages when something fails"]],
   ["First version", ["CV analysis with a quality score and seven ATS checks", "Job matching with evidence for each requirement", "Skill plans with roadmaps and tasks"]],

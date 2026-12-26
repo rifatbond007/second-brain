@@ -31,6 +31,13 @@ class CV(TimestampMixin, Base):
     quality_score: Mapped[int | None] = mapped_column(Integer)
     ats_score: Mapped[int | None] = mapped_column(Integer)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(EMBEDDING_DIM), deferred=True)
+    # Set on a version the CV agent wrote: the CV it improves, and what it reworded.
+    parent_id: Mapped[uuid.UUID | None] = mapped_column(
+        ForeignKey("cvs.id", ondelete="CASCADE"), unique=True
+    )
+    changes: Mapped[list | None] = mapped_column(JSONB)
+
+    improved: Mapped["CV | None"] = relationship(viewonly=True, uselist=False)
 
 
 class Job(TimestampMixin, Base):

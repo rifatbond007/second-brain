@@ -64,7 +64,7 @@ export default function DashboardPage() {
   const newest = data.newest_cv;
   const failedNote = newest?.status === "failed" && (
     <ErrorNote action={<Link href={`/cv/${newest.id}`} className={quietButton}>Open and retry</Link>}>
-      {newest.filename} couldn&apos;t be analysed. {newest.error}
+      {newest.filename} couldn&apos;t be finished. {newest.error}
     </ErrorNote>
   );
   if (!cv && newest?.status === "running") {
@@ -94,7 +94,7 @@ export default function DashboardPage() {
     <>
       <PageTitle title="Dashboard">
         Based on <Link href={`/cv/${cv.id}`} className={textLink}>{cv.filename}</Link>
-        {newest?.status === "running" && `. ${newest.filename} is being analysed…`}
+        {newest?.status === "running" && (newest.parent_id ? ". An improved version is being written. Wait for it before you match a job." : `. ${newest.filename} is being analysed…`)}
       </PageTitle>
 
       {error && <ErrorNote>{error}</ErrorNote>}

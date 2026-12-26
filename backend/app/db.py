@@ -31,3 +31,11 @@ def init_db() -> None:
     with engine.begin() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.create_all(engine)
+    # create_all doesn't touch existing tables, so columns added later are listed here.
+    with engine.begin() as conn:
+        conn.execute(
+            text(
+                "ALTER TABLE cvs ADD COLUMN IF NOT EXISTS parent_id UUID UNIQUE"
+                " REFERENCES cvs(id) ON DELETE CASCADE, ADD COLUMN IF NOT EXISTS changes JSONB"
+            )
+        )

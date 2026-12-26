@@ -15,7 +15,7 @@ export default function CVPage() {
   const remove = async (cv: CVSummary) => {
     const sure = await confirm({
       title: `Delete ${cv.filename}?`,
-      body: "Reports based on it are deleted too. This can't be undone.",
+      body: `${cv.parent_id ? "Reports" : "Its improved version and reports"} based on it are deleted too. This can't be undone.`,
       confirmLabel: "Delete CV",
     });
     if (!sure) return;
@@ -30,7 +30,7 @@ export default function CVPage() {
 
   return (
     <>
-      <PageTitle title="Your CV">Upload a CV to get a quality score, an ATS check and suggested edits. New reports use the latest one.</PageTitle>
+      <PageTitle title="Your CV">Upload a CV to get a quality score, an ATS check and an improved version. New job matches use the latest one.</PageTitle>
       <CVUpload />
       {data && error && <ErrorNote>{error}</ErrorNote>}
       {action.error && <ErrorNote>{action.error}</ErrorNote>}
@@ -51,7 +51,7 @@ export default function CVPage() {
                       <span className="flex items-center gap-2.5"><Ring value={cv.ats_score ?? 0} />ATS</span>
                     </span>
                   )}
-                  {cv.status === "running" && <Status tone="busy">Analysing…</Status>}
+                  {cv.status === "running" && <Status tone="busy">{cv.parent_id ? "Improving…" : "Analysing…"}</Status>}
                   {cv.status === "failed" && <Status tone="bad">Failed. Open to retry</Status>}
                 </Link>
                 <div className="flex items-center justify-between gap-4 pt-1 pr-1 pl-3 text-sm text-muted">

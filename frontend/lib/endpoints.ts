@@ -18,12 +18,13 @@ export const ENDPOINTS: { id: string; title: string; text: string; items: Endpoi
     title: "CVs",
     text: "Upload a CV and read its analysis. The newest finished CV is used for new reports unless you choose another.",
     items: [
-      { method: "POST", path: "/api/cvs", text: "Upload a CV and start its analysis.", success: "202, a CV summary with status running", body: [["file", "file", "Multipart form field. PDF or DOCX, up to 5 MB, with selectable text."]], errors: "413 if the file is over 5 MB. 422 if it can't be read." },
+      { method: "POST", path: "/api/cvs", text: "Upload a CV and start its analysis. An improved version follows on its own.", success: "202, a CV summary with status running", body: [["file", "file", "Multipart form field. PDF or DOCX, up to 5 MB, with selectable text."]], errors: "413 if the file is over 5 MB. 422 if it can't be read." },
       { method: "GET", path: "/api/cvs", text: "List CVs, newest first, without the full analysis.", success: "200, a list of CV summaries" },
-      { method: "GET", path: "/api/cvs/{cv_id}", text: "Read one CV with its profile, scores and suggestions.", success: "200, a CV", errors: CV_ERRORS },
-      { method: "GET", path: "/api/cvs/{cv_id}/file", text: "Download the original file.", success: "200, the PDF or DOCX", errors: CV_ERRORS },
+      { method: "GET", path: "/api/cvs/{cv_id}", text: "Read one CV with its profile, scores and suggestions. improved links to its improved version. On that version, parent_id is the original and changes lists what was reworded.", success: "200, a CV", errors: CV_ERRORS },
+      { method: "GET", path: "/api/cvs/{cv_id}/file", text: "Download the original file.", success: "200, the PDF or DOCX", errors: `409 if an improved version isn't written yet. ${CV_ERRORS}` },
       { method: "POST", path: "/api/cvs/{cv_id}/retry", text: "Run a failed analysis again.", success: "202, a CV summary", errors: `409 unless the status is failed. ${CV_ERRORS}` },
-      { method: "DELETE", path: "/api/cvs/{cv_id}", text: "Delete a CV and every report based on it.", success: "204, no content", errors: CV_ERRORS },
+      { method: "POST", path: "/api/cvs/{cv_id}/improve", text: "Write an improved version of an older CV that has none.", success: "202, a CV summary of the new version", errors: `409 if it has one, is one, isn't analysed yet or is too long. ${CV_ERRORS}` },
+      { method: "DELETE", path: "/api/cvs/{cv_id}", text: "Delete a CV, its improved version and every report based on them.", success: "204, no content", errors: CV_ERRORS },
     ],
   },
   {

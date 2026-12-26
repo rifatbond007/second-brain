@@ -3,6 +3,7 @@ from urllib.parse import quote
 
 from fastapi import APIRouter, BackgroundTasks, HTTPException, Response, UploadFile
 from sqlalchemy import select, update
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import defer
 
 from ..config import get_settings
@@ -10,11 +11,11 @@ from ..db import DB
 from ..models import CV
 from ..schemas import CVOut, CVSummary
 from ..services.documents import DocumentError, detect_type, extract
-from ..services.runner import run_cv
+from ..services.runner import improved_version, run_cv
 
 router = APIRouter(prefix="/cvs", tags=["cv intelligence"])
 # Lists don't need the full analysis of every CV.
-SUMMARY_ONLY = (defer(CV.profile), defer(CV.evaluation), defer(CV.layout))
+SUMMARY_ONLY = (defer(CV.profile), defer(CV.evaluation), defer(CV.layout), defer(CV.changes))
 
 
 def owned_cv(cv_id: uuid.UUID, db: DB) -> CV:
@@ -63,6 +64,8 @@ def get_cv(cv_id: uuid.UUID, db: DB) -> CVOut:
 @router.get("/{cv_id}/file")
 def download_cv(cv_id: uuid.UUID, db: DB) -> Response:
     cv = owned_cv(cv_id, db)
+    if not cv.content:
+        raise HTTPException(409, "This version hasn't been written yet.")
     return Response(
         cv.content,
         media_type=cv.content_type,
@@ -86,8 +89,30 @@ def retry_cv(cv_id: uuid.UUID, db: DB, background: BackgroundTasks) -> CVSummary
     return CVSummary.model_validate(cv)
 
 
+@router.post("/{cv_id}/improve", status_code=202)
+def improve_cv(cv_id: uuid.UUID, db: DB, background: BackgroundTasks) -> CVSummary:
+    """For CVs without an improved version. New uploads get one on their own."""
+    cv = owned_cv(cv_id, db)
+    if cv.parent_id:
+        raise HTTPException(409, "This is already an improved version.")
+    if cv.status != "done":
+        raise HTTPException(409, "Let the analysis of this CV finish first.")
+    if cv.layout.get("truncated"):
+        raise HTTPException(409, "This CV is too long to rewrite in full. Shorten it and upload it again.")
+    version = improved_version(cv)
+    db.add(version)
+    try:
+        db.commit()
+    except IntegrityError as exc:  # parent_id is unique, which also stops double clicks
+        raise HTTPException(409, "This CV already has an improved version.") from exc
+    db.refresh(version)
+    background.add_task(run_cv, version.id)
+    return CVSummary.model_validate(version)
+
+
 @router.delete("/{cv_id}", status_code=204)
 def delete_cv(cv_id: uuid.UUID, db: DB) -> None:
-    """Also deletes reports based on this CV, since they contain data taken from it."""
+    """Also deletes its improved version and the reports based on either, since they contain
+    data taken from it."""
     db.delete(owned_cv(cv_id, db))
     db.commit()
