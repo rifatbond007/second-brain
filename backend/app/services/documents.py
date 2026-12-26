@@ -1,6 +1,7 @@
 """Text and layout extraction from uploaded PDF and DOCX files."""
 
 import io
+import logging
 import re
 import threading
 import zipfile
@@ -10,6 +11,7 @@ import pymupdf
 from docx.table import Table
 from docx.text.paragraph import Paragraph
 
+log = logging.getLogger(__name__)
 PDF = "application/pdf"
 DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
 MAX_PAGES = 15
@@ -55,6 +57,23 @@ def extract(data: bytes, content_type: str, max_chars: int) -> tuple[str, dict]:
         )
     layout["truncated"] = len(text) > max_chars
     return text[:max_chars], layout
+
+
+def contact_links(data: bytes, content_type: str) -> list[str]:
+    """Web addresses behind the first lines of a CV, where "LinkedIn" is often just a label."""
+    links: list[str] = []
+    try:
+        if content_type == PDF:
+            with _pdf_lock, pymupdf.open(stream=data, filetype="pdf") as doc:
+                top = doc[0].rect.height * 0.2
+                links = [link.get("uri", "") for link in doc[0].get_links() if link["from"].y0 < top]
+        else:
+            doc = docx.Document(io.BytesIO(data))
+            links = [h.url for p in doc.paragraphs[:6] for h in p.hyperlinks]
+    except Exception:
+        log.exception("Could not read the links of a CV")
+    # A bare address such as https://github.com/ leads to nobody's page.
+    return [link for link in dict.fromkeys(links) if re.match(r"https?://[^/]+/.", link)][:6]
 
 
 def _pdf(data: bytes) -> tuple[str, dict]:

@@ -10,6 +10,7 @@ export interface CVSummary {
   quality_score: number | null;
   ats_score: number | null;
   created_at: string;
+  parent_id: string | null;
 }
 
 export interface Recommendation {
@@ -34,7 +35,9 @@ export interface CandidateProfile {
 }
 
 export interface CV extends CVSummary {
-  layout: { truncated: boolean };
+  layout: { truncated?: boolean };
+  changes: { section: string; before: string; after: string }[] | null;
+  improved: CVSummary | null;
   profile: CandidateProfile | null;
   evaluation: {
     scores: Record<"content" | "structure" | "impact" | "clarity", number>;

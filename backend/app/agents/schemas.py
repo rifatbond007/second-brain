@@ -82,6 +82,16 @@ class CVAnalysis(BaseModel):
     recommendations: list[Recommendation]
 
 
+class RewrittenLine(BaseModel):
+    line: int
+    improved: str
+
+
+class CVRewrite(BaseModel):
+    lines: list[RewrittenLine]
+    new_summary: str
+
+
 # --- Agent 02: Job Matching ---
 class Requirement(BaseModel):
     name: str

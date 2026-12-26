@@ -75,6 +75,8 @@ def test_each_agent_uses_its_own_key(client, cv_id):
     used = [(c["schema"], c["key"]) for c in fake_groq.calls]
     assert used == [
         ("CVAnalysis", "key-cv"),
+        ("CVRewrite", "key-cv"),
+        ("CVAnalysis", "key-cv"),
         ("JobRequirements", "key-job"),
         ("MatchAssessment", "key-job"),
         ("SkillGapAnalysis", "key-skill"),
@@ -83,7 +85,7 @@ def test_each_agent_uses_its_own_key(client, cv_id):
 
 def test_contact_details_stay_with_the_cv_agent(client, cv_id):
     run_report(client, job_id=add_job(client))
-    for call in fake_groq.calls[1:]:
+    for call in fake_groq.calls[3:]:
         assert "nadia@example.com" not in call["user"]
         assert "1700 000000" not in call["user"]
 
@@ -93,7 +95,7 @@ def test_skill_gap_for_a_role_without_a_job(client, cv_id):
     assert report["status"] == "done"
     assert report["match"] is None and report["gap"]["gaps"]
     assert [p["weeks"] for p in report["gap"]["phases"]] == [4, 3]
-    assert [c["schema"] for c in fake_groq.calls] == ["CVAnalysis", "SkillGapAnalysis"]
+    assert [c["schema"] for c in fake_groq.calls][3:] == ["SkillGapAnalysis"]
 
 
 def test_retry_resumes_after_the_last_finished_agent(client, cv_id):

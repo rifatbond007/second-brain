@@ -20,12 +20,15 @@ class CVSummary(Output):
     quality_score: int | None
     ats_score: int | None
     created_at: datetime
+    parent_id: uuid.UUID | None  # the original, if this is an improved version
 
 
 class CVOut(CVSummary):
     layout: dict[str, Any]
     profile: dict[str, Any] | None
     evaluation: dict[str, Any] | None
+    changes: list[dict[str, Any]] | None
+    improved: CVSummary | None
 
 
 class JobIn(BaseModel):

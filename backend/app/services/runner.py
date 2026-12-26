@@ -4,6 +4,9 @@ import logging
 import time
 import uuid
 from collections.abc import Callable
+from datetime import timedelta
+from pathlib import PurePath
+from typing import Any
 
 from sqlalchemy import update
 from sqlalchemy.exc import SQLAlchemyError
@@ -13,6 +16,7 @@ from ..agents.llm import AgentError
 from ..agents.supervisor import CareerState, run_supervisor
 from ..db import SessionLocal
 from ..models import CV, Job, Report, RoadmapTask
+from .documents import DOCX, contact_links
 from .embeddings import embed, profile_text
 from .resources import find_resources
 
@@ -35,7 +39,23 @@ def fail_interrupted_runs() -> None:
 
 
 def run_cv(cv_id: uuid.UUID) -> None:
-    _guarded(CV, cv_id, _run_cv)
+    """Analyses a CV. An uploaded one is then improved, as a second CV with its own status."""
+    if version_id := _guarded(CV, cv_id, _run_cv):
+        _guarded(CV, version_id, _run_cv)
+
+
+def improved_version(cv: CV) -> CV:
+    """An empty row for the CV agent to fill. It sorts right after its original, so a CV
+    uploaded in the meantime stays the newest."""
+    return CV(
+        parent_id=cv.id,
+        filename=f"{PurePath(cv.filename).stem[:200]} (improved).docx",
+        content_type=DOCX,
+        content=b"",
+        text="",
+        layout={},
+        created_at=cv.created_at + timedelta(microseconds=1),
+    )
 
 
 def run_report(report_id: uuid.UUID) -> None:
@@ -52,22 +72,43 @@ def embed_job(job_id: uuid.UUID) -> None:
             db.commit()
 
 
-def _run_cv(db: Session, cv_id: uuid.UUID) -> None:
+def _run_cv(db: Session, cv_id: uuid.UUID) -> uuid.UUID | None:
+    """Returns the id of the improved version to write next, if there is one."""
     cv = db.get(CV, cv_id)
     if cv is None:
-        return
+        return None
+    version: CV | None = None
+    # A retry keeps text that was already rewritten, so only the analysis runs again.
     state: CareerState = {"cv_text": cv.text, "cv_layout": cv.layout}
+    if cv.parent_id:
+        original = db.get_one(CV, cv.parent_id)
+        state["source"] = {
+            "text": original.text,
+            "links": contact_links(original.content, original.content_type),
+            "recommendations": original.evaluation["recommendations"],
+        }
     db.commit()  # release the connection while the agent works
 
     def save(output: CareerState) -> None:
+        nonlocal version
+        if rewrite := output.get("rewrite"):
+            cv.content, cv.text = rewrite["document"], rewrite["text"]
+            cv.layout, cv.changes = rewrite["layout"], rewrite["changes"]
+            db.commit()
+            return
         result = output["cv_result"]
         cv.profile, cv.evaluation = result["profile"], result["evaluation"]
         cv.quality_score, cv.ats_score = result["quality_score"], result["ats_score"]
         cv.embedding = embed([profile_text(cv.profile)])[0]
         cv.status = "done"
+        # Rewriting a CV that was cut off would lose its end.
+        if not cv.parent_id and not cv.layout.get("truncated"):
+            version = improved_version(cv)
+            db.add(version)
         db.commit()
 
     run_supervisor(state, lambda agent: None, save)
+    return version.id if version else None
 
 
 def _run_report(db: Session, report_id: uuid.UUID) -> None:
@@ -134,11 +175,10 @@ def _save_gap(db: Session, report: Report, gap: dict) -> None:
     ]
 
 
-def _guarded(model: type, row_id: uuid.UUID, work: Callable[[Session, uuid.UUID], None]) -> None:
+def _guarded(model: type, row_id: uuid.UUID, work: Callable[[Session, uuid.UUID], Any]) -> Any:
     try:
         with SessionLocal() as db:
-            work(db, row_id)
-        return
+            return work(db, row_id)
     except AgentError as exc:
         message = str(exc)
     except Exception:

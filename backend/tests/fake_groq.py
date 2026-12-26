@@ -47,6 +47,15 @@ CV = {
          "suggestion": "Add the GitHub link next to Library API."},
     ],
 }
+REWRITE = {  # line numbers of CV_TEXT in conftest.py
+    "lines": [
+        {"line": 6, "improved": "Delivered three REST endpoints used by the mobile app"},
+        {"line": 8, "improved": "Library API on Kubernetes, used by 500 students"},  # invented
+        {"line": 0, "improved": "Dr Nadia Rahman"},  # not a line it may change
+        {"line": 99, "improved": "Nothing"},
+    ],
+    "new_summary": "Backend developer who builds web services with Python and FastAPI.",
+}
 JOB = {
     "is_job_description": True, "title": "Junior Backend Developer", "company": "Acme",
     "seniority": "Junior", "summary": "Build Python APIs.", "min_years_experience": 1,
@@ -90,7 +99,7 @@ GAP = {
          "milestone": "A short write-up with your manifests."},
     ],
 }
-ANSWERS = {"CVAnalysis": CV, "JobRequirements": JOB, "MatchAssessment": MATCH, "SkillGapAnalysis": GAP}
+ANSWERS = {"CVAnalysis": CV, "CVRewrite": REWRITE, "JobRequirements": JOB, "MatchAssessment": MATCH, "SkillGapAnalysis": GAP}
 
 
 def strict_errors(node, path="$") -> list[str]:
