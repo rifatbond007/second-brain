@@ -5,8 +5,10 @@ import { Icon } from "./icons";
 import { primaryButton } from "./ui";
 
 export const WIDTH = "mx-auto max-w-6xl px-4 sm:px-8";
-export const TITLE = "font-normal tracking-[-0.035em] text-balance";
+export const TITLE = "font-normal tracking-[-0.025em] text-balance";
 export const H2 = `${TITLE} text-[clamp(2rem,4vw,2.875rem)] leading-[1.08]`;
+/** The short line above a section headline. */
+export const EYEBROW = "text-muted";
 
 /** A block between the page's thin guide lines, with a dot where the lines cross. */
 export function Frame({ id, label, children, className = "py-20 lg:py-28" }: { id?: string; label?: string; children: ReactNode; className?: string }) {
@@ -49,30 +51,36 @@ export function Hero({ title, children, actions, note }: { title: ReactNode; chi
 }
 
 /** Questions that open one at a time. */
+export function QuestionList({ name, items }: { name: string; items: readonly (readonly [string, ReactNode])[] }) {
+  return items.map(([question, answer], i) => (
+    <details key={question} name={name} open={i === 0} className="group border-b border-line">
+      <summary className="flex items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
+        {question}
+        <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-sheet">
+          <Icon name="plus" className="size-3.5 group-open:hidden" />
+          <Icon name="minus" className="hidden size-3.5 group-open:block" />
+        </span>
+      </summary>
+      <p className="max-w-prose pb-6 text-muted">{answer}</p>
+    </details>
+  ));
+}
+
 export function Questions({ title, items }: { title: string; items: readonly (readonly [string, ReactNode])[] }) {
   return (
     <div className="grid gap-x-14 gap-y-10 lg:grid-cols-[1fr_1.7fr]">
       <h2 className={`${H2} reveal`}>{title}</h2>
-      <div className="border-t border-line">
-        {items.map(([question, answer], i) => (
-          <details key={question} name={title} open={i === 0} className="group border-b border-line">
-            <summary className="flex items-center justify-between gap-6 py-5 text-lg font-medium [&::-webkit-details-marker]:hidden">
-              {question}
-              <span className="grid size-7 shrink-0 place-items-center rounded-full border border-line bg-sheet transition-transform group-open:rotate-90"><Icon name="next" className="size-3.5" /></span>
-            </summary>
-            <p className="max-w-prose pb-6 text-muted">{answer}</p>
-          </details>
-        ))}
-      </div>
+      <div className="border-t border-line"><QuestionList name={title} items={items} /></div>
     </div>
   );
 }
 
 export function UploadCall({ title }: { title: string }) {
   return (
-    <Frame>
-      <h2 className={`${TITLE} reveal max-w-3xl text-[clamp(2.5rem,6vw,4.5rem)] leading-[1.04]`}>{title}</h2>
-      <Link href="/cv" className={`${primaryButton} mt-10 min-h-13 px-7 text-lg`}>Upload your CV</Link>
+    <Frame className="py-24 lg:py-36">
+      <p className={EYEBROW}>No account. No card.</p>
+      <h2 className={`${TITLE} reveal mt-4 max-w-4xl text-[clamp(2.75rem,6vw,4.5rem)] leading-[1.05]`}>{title}</h2>
+      <Link href="/cv" className={`${primaryButton} mt-10 min-h-13 px-8 text-lg`}>Upload your CV</Link>
     </Frame>
   );
 }

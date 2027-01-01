@@ -4,9 +4,10 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Icon } from "./icons";
 import { DarkBar } from "./ui";
 
-function Card({ title, children, dark = false }: { title: string; children: ReactNode; dark?: boolean }) {
+function Card({ label, title, children, dark = false }: { label: string; title: string; children: ReactNode; dark?: boolean }) {
   return (
     <div className={`flex flex-col rounded-2xl p-5 sm:p-6 ${dark ? "bg-ink text-white lg:row-span-2" : "border border-line bg-sheet"}`}>
+      <p className={`mb-3 font-mono text-xs tracking-[0.04em] uppercase ${dark ? "text-white/65" : "text-muted"}`}>{label}</p>
       <h3 className={dark ? "max-w-sm text-2xl tracking-[-0.02em]" : "text-lg font-medium"}>{title}</h3>
       <div className={dark ? "mt-8 lg:mt-auto lg:pt-8" : "mt-4 flex-1 rounded-xl bg-tint p-5"}>{children}</div>
     </div>
@@ -35,18 +36,18 @@ const STEPS = [
     intro: "The CV agent reads your PDF or Word file, scores it and rewrites weak lines. Fixed checks show whether hiring software can read it too.",
     cards: (
       <>
-        <Card dark title="A quality score you can act on">
+        <Card dark label="01 · Score" title="A quality score you can act on">
           <p className="mb-8 text-7xl tracking-[-0.04em]">74<span className="text-2xl tracking-normal text-white/65"> / 100</span></p>
           <DarkBar label="Content" value="70" fill={70} />
           <DarkBar label="Structure" value="80" fill={80} />
           <DarkBar label="Impact" value="45" fill={45} />
           <DarkBar label="Clarity" value="100" fill={100} />
         </Card>
-        <Card title="Weak lines, rewritten">
+        <Card label="02 · Edits" title="Weak lines, rewritten">
           <p className="text-muted line-through">Built endpoints for the mobile app.</p>
           <p className="mt-3">Built three REST endpoints serving <Mark>[X]</Mark> daily requests for the mobile app.</p>
         </Card>
-        <Card title="Readable by hiring software">
+        <Card label="03 · ATS checks" title="Readable by hiring software">
           <ul>
             <Row left="Standard section headings" right={PASSED} />
             <Row left="Single-column layout" right={PASSED} />
@@ -61,7 +62,7 @@ const STEPS = [
     intro: "Paste any job description. The job agent judges each requirement against your CV, then fixed weights turn those judgements into points.",
     cards: (
       <>
-        <Card dark title="A match score that shows its working">
+        <Card dark label="01 · Score" title="A match score that shows its working">
           <p className="mb-8 text-7xl tracking-[-0.04em]">57<span className="text-2xl tracking-normal text-white/65"> / 100</span></p>
           {/* The same weights as backend/app/services/scoring.py. */}
           <DarkBar label="Required skills" value="37 of 55" fill={67} />
@@ -69,12 +70,12 @@ const STEPS = [
           <DarkBar label="Experience" value="10 of 20" fill={50} size={36} />
           <DarkBar label="Education" value="10 of 10" fill={100} size={18} />
         </Card>
-        <Card title="Pulls out what the job asks for">
+        <Card label="02 · Requirements" title="Pulls out what the job asks for">
           <p className="leading-loose">
             We need a junior developer with <Mark>Python</Mark> and <Mark>PostgreSQL</Mark>, who can ship with <Mark>Docker</Mark>. <Mark>Kubernetes</Mark> is a plus.
           </p>
         </Card>
-        <Card title="Evidence for every answer">
+        <Card label="03 · Evidence" title="Evidence for every answer">
           <ul>
             <Row left="Python" right="Used in your internship" />
             <Row left="PostgreSQL" right="Used in Library API" />
@@ -89,7 +90,7 @@ const STEPS = [
     intro: "The skill agent ranks what is missing and turns it into a roadmap sized to your week, with tasks to tick off and links to learn from.",
     cards: (
       <>
-        <Card dark title="A roadmap made of real tasks">
+        <Card dark label="01 · Roadmap" title="A roadmap made of real tasks">
           <p className="mb-8 text-7xl tracking-[-0.04em]">1<span className="text-2xl tracking-normal text-white/65"> of 3 done</span></p>
           <ul>
             {TASKS.map(([task, hours, done]) => (
@@ -101,13 +102,13 @@ const STEPS = [
             ))}
           </ul>
         </Card>
-        <Card title="Biggest gaps first">
+        <Card label="02 · Priorities" title="Biggest gaps first">
           <ul>
             <Row left="Docker" right="High priority" />
             <Row left="Kubernetes" right="Low priority" />
           </ul>
         </Card>
-        <Card title="Sized to your week">
+        <Card label="03 · Time" title="Sized to your week">
           <p><span className="text-3xl tracking-tight">8 hours</span> a week</p>
           <p className="mt-1 text-muted">24 hours of tasks, so about 3 weeks.</p>
         </Card>
@@ -159,7 +160,7 @@ export function Pipeline() {
                 i === step ? "border-ink bg-ink text-white" : i < step ? "border-route bg-sheet text-ink" : "border-line bg-sheet text-muted hover:border-muted hover:text-ink"
               }`}
             >
-              <span className="mr-2 font-mono text-sm opacity-70 max-sm:hidden">{i + 1}</span>
+              <span className="mr-2 font-mono text-sm opacity-70 max-sm:hidden">0{i + 1}</span>
               {name}
             </button>
           </div>

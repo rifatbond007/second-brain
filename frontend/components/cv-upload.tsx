@@ -7,7 +7,8 @@ import type { CVSummary } from "@/lib/types";
 import { Icon } from "./icons";
 import { ErrorNote, primaryButton } from "./ui";
 
-export function CVUpload() {
+/** `stacked` is the tall, centred version in the landing page hero. */
+export function CVUpload({ stacked = false }: { stacked?: boolean }) {
   const router = useRouter();
   const input = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
@@ -38,14 +39,14 @@ export function CVUpload() {
           setDragging(false);
           upload(e.dataTransfer.files[0]);
         }}
-        className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border-2 border-dashed p-6 sm:px-8 sm:py-10 transition-colors ${
+        className={`flex gap-4 rounded-2xl border-dashed transition-colors ${stacked ? "flex-col items-center border px-5 py-9 text-center" : "flex-wrap items-center justify-between border-2 p-6 sm:px-8 sm:py-10"} ${
           dragging ? "border-route bg-tint" : "border-muted/40 bg-sheet"
         }`}
       >
-        <span className="hidden size-12 shrink-0 place-items-center rounded-full bg-tint text-ink sm:grid"><Icon name="upload" /></span>
-        <div className="min-w-0 flex-1 basis-60">
-          <p className="text-xl tracking-[-0.02em]">Drop your CV here, or choose a file</p>
-          <p className="mt-1 text-muted">PDF or DOCX, up to 5 MB. Its text is sent to Groq for analysis.</p>
+        <span className={`size-12 shrink-0 place-items-center rounded-full bg-tint text-ink ${stacked ? "grid" : "hidden sm:grid"}`}><Icon name="upload" /></span>
+        <div className={stacked ? "" : "min-w-0 flex-1 basis-60"}>
+          <p className={stacked ? "text-lg font-medium" : "text-xl tracking-[-0.02em]"}>Drop your CV here, or choose a file</p>
+          <p className={`mt-1 text-muted ${stacked ? "text-sm" : ""}`}>PDF or DOCX, up to 5 MB. Its text is sent to Groq for analysis.</p>
         </div>
         <button type="button" disabled={busy} onClick={() => input.current?.click()} className={primaryButton}>
           {busy ? "Uploading…" : "Choose file"}

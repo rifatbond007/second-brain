@@ -12,6 +12,7 @@ const PATHS = {
   next: "M9 5l7 7-7 7",
   check: "M4 12.5 9.5 18 20 6.5",
   minus: "M5 12h14",
+  plus: "M5 12h14M12 5v14",
   close: "M6 6l12 12M18 6 6 18",
   menu: "M4 8h16M4 16h16",
   copy: "M9 9h11v11H9zM15 9V4H4v11h5",

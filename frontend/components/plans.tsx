@@ -3,7 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 import { PLANS, taka } from "@/lib/site";
+import { H2 } from "./site";
 import { primaryButton } from "./ui";
+
+const PROMISES = [["Free on your computer", "CareerPilot sets no limits on the version you run."], ["No card, no account", "There is nothing to sign up for."], ["Your own AI key", "Groq's limits and prices apply to its calls."]];
 
 export function Plans({ title, level: Heading = "h2" }: { title: string; level?: "h1" | "h2" }) {
   const [quarterly, setQuarterly] = useState(false);
@@ -11,7 +14,7 @@ export function Plans({ title, level: Heading = "h2" }: { title: string; level?:
     <>
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div>
-          <Heading className="max-w-2xl text-[clamp(2rem,4vw,2.875rem)] leading-[1.08] font-normal tracking-[-0.035em] text-balance">{title}</Heading>
+          <Heading className={`${H2} max-w-2xl`}>{title}</Heading>
           <p className="mt-4 max-w-xl text-lg text-muted">Every plan includes all three agents. Plans differ only by how much you run.</p>
         </div>
         <div role="group" aria-label="Billing period" className="flex rounded-full border border-line bg-sheet p-1">
@@ -44,6 +47,11 @@ export function Plans({ title, level: Heading = "h2" }: { title: string; level?:
           );
         })}
       </div>
+      <dl className="mt-4 grid rounded-2xl border border-line bg-sheet md:grid-cols-3">
+        {PROMISES.map(([title, text]) => (
+          <div key={title} className="border-line px-6 py-5 not-first:border-t md:not-first:border-t-0 md:not-first:border-l"><dt className="font-medium">{title}</dt><dd className="mt-1 text-sm text-muted">{text}</dd></div>
+        ))}
+      </dl>
     </>
   );
 }
